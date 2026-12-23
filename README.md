@@ -8,9 +8,13 @@ The managed preview is a polished React + Tailwind workspace with a dark data-op
 
 ## Architecture
 
-The repository contains two compatible runtimes. The managed WebDev runtime is the runnable preview: Vite/React/Tailwind on the client and Express/tRPC on the server, with platform-injected MySQL and LLM access. The `spring-backend/` directory is a portable reference implementation matching the requested interview stack: Spring Boot, JDBC/JdbcTemplate, Groq Llama 3.3 70B, JSQLParser, JWT, Bucket4j, DTOs, query audit logging, and Docker packaging.
+The repository contains two compatible runtimes. The managed WebDev runtime is the runnable preview: Vite/React/Tailwind on the client and Express/tRPC on the server, with platform-injected MySQL and LLM access. The `spring-backend/` directory is a portable reference implementation built with Spring Boot, JDBC/JdbcTemplate, Groq Llama 3.3 70B, JSQLParser, JWT, Bucket4j, DTOs, query audit logging, and Docker packaging.
 
 The validation layer is intentionally the center of the design. It parses every candidate with JSQLParser, accepts only a single `SELECT`/`WITH` statement, blocks mutations and procedural keywords, rejects SQL comments and system schemas, caps user-provided limits at 100, and injects `LIMIT 100` when none is present. The managed preview mirrors the same rules so its behavior can be demonstrated without a local Java runtime.
+
+## Schema safety
+
+Only four ecommerce tables — `customers`, `products`, `orders`, and `order_items` — are exposed to the LLM and queryable through the API. The tables `app_users`, `query_history`, `query_favorites`, and `query_audit` are excluded from schema introspection (never sent to the model) and blocked at the validator level: any query that references them is rejected with an error before execution. This applies to both the Node runtime and the Spring Boot reference implementation.
 
 ## Local Docker run
 

@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 public class SqlValidationService {
     private static final Pattern MUTATION = Pattern.compile("\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|call|execute|replace|load)\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern SYSTEM_TABLE = Pattern.compile("(information_schema|performance_schema|mysql\\.|sys\\.)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern SENSITIVE_TABLE = Pattern.compile("(app_users|query_history|query_favorites|query_audit)", Pattern.CASE_INSENSITIVE);
     private static final Pattern COMMENTS = Pattern.compile("(--|/\\*)");
 
     public String validate(String candidate) {
@@ -21,6 +22,7 @@ public class SqlValidationService {
         if (!sql.toLowerCase(Locale.ROOT).startsWith("select") && !sql.toLowerCase(Locale.ROOT).startsWith("with")) throw new IllegalArgumentException("Only SELECT statements are allowed");
         if (MUTATION.matcher(sql).find()) throw new IllegalArgumentException("Mutating or procedural SQL is blocked");
         if (SYSTEM_TABLE.matcher(sql).find()) throw new IllegalArgumentException("System tables are not queryable");
+        if (SENSITIVE_TABLE.matcher(sql).find()) throw new IllegalArgumentException("Sensitive tables are not queryable");
         if (COMMENTS.matcher(sql).find()) throw new IllegalArgumentException("SQL comments are blocked");
         try {
             Statement statement = CCJSqlParserUtil.parse(sql);

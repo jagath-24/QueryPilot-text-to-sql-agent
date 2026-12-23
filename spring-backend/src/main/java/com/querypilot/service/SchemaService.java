@@ -30,8 +30,10 @@ public class SchemaService {
                 "ORDER BY TABLE_NAME, ORDINAL_POSITION");
 
             List<ApiDtos.SchemaTable> tables = new ArrayList<>();
+            java.util.Set<String> ALLOWED_TABLES = java.util.Set.of("customers", "products", "orders", "order_items");
             for (Map<String, Object> table : tableRows) {
                 String name = String.valueOf(table.get("TABLE_NAME"));
+                if (!ALLOWED_TABLES.contains(name)) continue;
 
                 // Use real COUNT(*) instead of information_schema estimate (InnoDB estimates are unreliable)
                 long realCount = 0;

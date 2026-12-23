@@ -7,13 +7,12 @@ import { SignJWT, jwtVerify } from "jose";
 import type { User } from "../../drizzle/schema";
 import * as db from "../db";
 import { ENV } from "./env";
-import type {
-  ExchangeTokenRequest,
-  ExchangeTokenResponse,
-  GetUserInfoResponse,
-  GetUserInfoWithJwtRequest,
-  GetUserInfoWithJwtResponse,
-} from "./types/manusTypes";
+// Inlined types (previously in manusTypes.ts)
+type ExchangeTokenRequest = { clientId: string; grantType: string; code: string; redirectUri: string };
+type ExchangeTokenResponse = { accessToken: string; [key: string]: unknown };
+type GetUserInfoResponse = { openId: string; name?: string; email?: string; platform?: string | null; loginMethod?: string | null; [key: string]: unknown };
+type GetUserInfoWithJwtRequest = { jwtToken: string; projectId: string };
+type GetUserInfoWithJwtResponse = { openId: string; name?: string; email?: string; platform?: string | null; loginMethod?: string | null; taskUid?: string; [key: string]: unknown };
 // Utility function
 const isNonEmptyString = (value: unknown): value is string =>
   typeof value === "string" && value.length > 0;

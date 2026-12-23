@@ -18,7 +18,7 @@ export const appRouter = router({
   schema: publicProcedure.query(() => getSchemaSnapshot()),
   query: router({
     generate: publicProcedure.input(z.object({ question: z.string().min(3).max(1000) })).mutation(({ input }) => generateSql(input.question)),
-    execute: publicProcedure.input(z.object({ sql: z.string().min(1).max(10000) })).mutation(({ input, ctx }) => executeSql(input.sql, ctx.user?.openId ?? "demo")),
+    execute: publicProcedure.input(z.object({ sql: z.string().min(1).max(10000), question: z.string().optional(), explanation: z.string().optional() })).mutation(({ input, ctx }) => executeSql(input.sql, ctx.user?.openId ?? "demo", input.question, input.explanation)),
     history: publicProcedure.query(({ ctx }) => getHistory(ctx.user?.openId ?? "demo")),
     favorite: publicProcedure.input(z.object({ id: z.string() })).mutation(({ input, ctx }) => toggleFavorite(ctx.user?.openId ?? "demo", input.id)),
   }),

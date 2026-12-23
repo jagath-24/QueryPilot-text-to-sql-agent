@@ -155,7 +155,9 @@ export async function getSchemaSnapshot(): Promise<SchemaSnapshot> {
       }));
       const hasEcommerceTables = tables.some(table => table.name === "customers") && tables.some(table => table.name === "orders");
       if (hasEcommerceTables) {
-        schemaCache = { database: "connected_mysql", generatedAt: new Date().toISOString(), tables };
+        const ALLOWED_TABLES = ['customers', 'products', 'orders', 'order_items'];
+        const filtered = tables.filter(t => ALLOWED_TABLES.includes(t.name));
+        schemaCache = { database: "connected_mysql", generatedAt: new Date().toISOString(), tables: filtered };
         return schemaCache;
       }
     } catch (error) {
@@ -173,6 +175,7 @@ export function validateAndNormalizeSql(input: string) {
   if (!/^\s*(select|with)\b/i.test(original)) throw new Error("Only SELECT statements are allowed.");
   if (/\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|call|execute|replace|load)\b/i.test(original)) throw new Error("Mutating or procedural SQL is blocked.");
   if (/(information_schema|performance_schema|mysql\.|sys\.)/i.test(original)) throw new Error("System tables are not queryable.");
+  if (/(app_users|query_history|query_favorites|query_audit)/i.test(original)) throw new Error("Sensitive tables are not queryable.");
   if (/--|\/\*/.test(original)) throw new Error("SQL comments are blocked.");
   const limitMatch = original.match(/\blimit\s+(\d+)\b/i);
   let normalized = original;
@@ -245,7 +248,7 @@ function demoExecute(query: string) {
   return DEMO_ORDERS;
 }
 
-export async function executeSql(rawSql: string, userId = "demo"): Promise<QueryResult> {
+export async function executeSql(rawSql: string, userId = "demo", question?: string, explanation?: string): Promise<QueryResult> {
   const startedAt = Date.now();
   let validated: { sql: string };
   try {
@@ -270,7 +273,7 @@ export async function executeSql(rawSql: string, userId = "demo"): Promise<Query
   const columns = rows.length > 0 ? Object.keys(rows[0]) : [];
   const chart = suggestChart(columns, rows);
   const result: QueryResult = { sql: validated.sql, columns, rows, rowCount: rows.length, chart, durationMs: Date.now() - startedAt };
-  const item: QueryHistoryItem = { id: crypto.randomUUID(), question: "Executed query", sql: result.sql, explanation: "Validated and executed through the read-only query gateway.", chartType: chart.type, rowCount: result.rowCount, createdAt: new Date().toISOString(), favorite: false };
+  const item: QueryHistoryItem = { id: crypto.randomUUID(), question: question ?? "Executed query", sql: result.sql, explanation: explanation ?? "Validated and executed through the read-only query gateway.", chartType: chart.type, rowCount: result.rowCount, createdAt: new Date().toISOString(), favorite: false };
   const current = historyByUser.get(userId) ?? [];
   historyByUser.set(userId, [item, ...current].slice(0, 40));
   return result;

@@ -76,7 +76,7 @@ export default function Home() {
     setMessages(current => [...current, { role: "user", content: prompt }]);
     try {
       const generated = await generate.mutateAsync({ question: prompt });
-      const result = await execute.mutateAsync({ sql: generated.sql });
+      const result = await execute.mutateAsync({ sql: generated.sql, question: prompt, explanation: generated.explanation });
       setMessages(current => [...current, { role: "assistant", content: generated.explanation, sql: generated.sql, result, provider: generated.provider }]);
     } catch (error) {
       setMessages(current => [...current, { role: "assistant", content: error instanceof Error ? error.message : "The query could not be completed." }]);
